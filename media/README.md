@@ -2,7 +2,7 @@
 
 [Back to the project README](../README.md)
 
-This collection documents development, token attachments, the completed prototype, demos, and the award at the 2024 KAIST Makerathon. All **26 photos** and **4 videos** have been preserved, renamed, and grouped by content. Similar consecutive shots are also retained.
+This collection documents development, token attachments, the completed prototype, demos, and the award at the 2024 KAIST Makerathon. It contains **24 original photos** and **4 videos**, renamed and grouped by content. Two legacy reduced copies were removed in favor of their full-resolution originals. Separate camera shots remain distinct.
 
 Filenames use descriptive lowercase English words separated by hyphens. Multiple shots of the same scene use `01`, `02`, or `03`. The tables below map original camera filenames and legacy sources to their current paths.
 
@@ -76,8 +76,6 @@ The project README features these photos and the demo. The `previews/` folder co
 | `IMG_4272.jpeg` | [team-with-prototype-closeup-02.jpeg](photos/awards/team-with-prototype-closeup-02.jpeg) | A second close-up with different expressions and face angles. |
 | `IMG_4273.jpeg` | [team-with-prototype-closeup-03.jpeg](photos/awards/team-with-prototype-closeup-03.jpeg) | A third close-up of the team and mockup. |
 | `IMG_4274.jpeg` | [grand-prize-board.jpeg](photos/awards/grand-prize-board.jpeg) | Handheld prize board displaying the 2024 KAIST Makerathon Grand Prize and KRW 2,500,000. |
-| Legacy team portrait from `Photo/` | [team-with-prototype-portrait-web.jpg](photos/awards/team-with-prototype-portrait-web.jpg) | Existing 1080×1440 reduced copy of the scene in `IMG_4270.jpeg`, preserved as a separate file. |
-| Legacy prize board photo from `Photo/` | [grand-prize-board-web.jpg](photos/awards/grand-prize-board-web.jpg) | Existing 1080×1440 reduced copy of the scene in `IMG_4274.jpeg`, preserved as a separate file. |
 
 ### Event · `photos/event/`
 

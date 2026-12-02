@@ -1,46 +1,46 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Input;
-
-using com.atid.lib.diagnostics;
-using com.atid.lib.types;
-using com.atid.lib.transport;
-using com.atid.lib.transport.types;
-using com.atid.lib.util;
-using com.atid.lib.util.diagnotics;
-using com.atid.lib.util.wifi;
-using com.atid.lib.reader;
-using com.atid.lib.reader.parameters;
-using com.atid.lib.reader.types;
 using com.atid.lib.atx88;
-using com.atid.lib.reader.events;
 using com.atid.lib.module.barcode;
 using com.atid.lib.module.barcode.events;
-using com.atid.lib.module.barcode.parameters;
 using com.atid.lib.module.barcode.types;
 using com.atid.lib.module.rfid.uhf;
 using com.atid.lib.module.rfid.uhf.events;
-using com.atid.lib.module.rfid.uhf.parameters;
-using com.atid.lib.module.rfid.uhf.types;
+using com.atid.lib.reader;
+using com.atid.lib.reader.events;
+using com.atid.lib.reader.parameters;
+using com.atid.lib.reader.types;
+using com.atid.lib.transport;
+using com.atid.lib.transport.types;
+using com.atid.lib.types;
+using System;
 using System.Collections.ObjectModel;
-using Windows.Devices.Enumeration;
-using Windows.Devices.Bluetooth;
-using Windows.Devices.SerialCommunication;
-using Windows.Networking.Connectivity;
-using Windows.UI.Xaml;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using Windows.UI.Xaml;
 using Windows.UI.Xaml.Data;
-using Windows.UI.Xaml.Controls;
-using System.Transactions;
 using Windows.UI.Xaml.Media;
 
 
 namespace testApp
 {
+    public enum TokenColor
+    {
+        RED,
+        BLUE,
+        YELLOW
+    }
+
+    public enum FoodType
+    {
+        MEAT,
+        DAIRY,
+        VEGETABLE,
+        FISH,
+        FRUIT
+    }
+
 
     public class RemainingDaysToColorConverter : IValueConverter
     {
@@ -70,35 +70,21 @@ namespace testApp
         }
     }
 
-    public class HexToBrushConverter : IValueConverter
+
+    public class TokenColorToBrushConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
-            if (value is string hex)
+            if (value is TokenColor color)
             {
-                if (!string.IsNullOrEmpty(hex) && hex.StartsWith("#"))
+                switch (color)
                 {
-                    // Remove the hash
-                    hex = hex.TrimStart('#');
-
-                    // If 8 characters, parse as AARRGGBB
-                    if (hex.Length == 8)
-                    {
-                        return new SolidColorBrush(Windows.UI.ColorHelper.FromArgb(
-                            byte.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber),
-                            byte.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber),
-                            byte.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber),
-                            byte.Parse(hex.Substring(6, 2), System.Globalization.NumberStyles.HexNumber)));
-                    }
-                    // If 6 characters, parse as RRGGBB
-                    else if (hex.Length == 6)
-                    {
-                        return new SolidColorBrush(Windows.UI.ColorHelper.FromArgb(
-                            255, // Default to fully opaque
-                            byte.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber),
-                            byte.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber),
-                            byte.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber)));
-                    }
+                    case TokenColor.RED:
+                        return new SolidColorBrush(Windows.UI.Colors.Red);
+                    case TokenColor.BLUE:
+                        return new SolidColorBrush(Windows.UI.Colors.Blue);
+                    case TokenColor.YELLOW:
+                        return new SolidColorBrush(Windows.UI.Colors.Yellow);
                 }
             }
             return new SolidColorBrush(Windows.UI.Colors.Transparent);
@@ -110,51 +96,105 @@ namespace testApp
         }
     }
 
+
+    //public class FoodTypeToImageConverter : IValueConverter
+    //{
+    //    public object Convert(object value, Type targetType, object parameter, string language)
+    //    {
+    //        if (value is FoodType foodType)
+    //        {
+    //            switch (foodType)
+    //            {
+    //                case FoodType.FRUIT:
+    //                    return "FRUIT";//new Uri("ms-appx:///Assets/fruit.png");
+    //                case FoodType.MEAT:
+    //                    return "MEAT";//new Uri("ms-appx:///Assets/meat.png");
+    //                case FoodType.VEGETABLE:
+    //                    return "VEGETABLE";//new Uri("ms-appx:///Assets/vegetable.png");
+    //                case FoodType.FISH:
+    //                    return "FISH";//new Uri("ms-appx:///Assets/fish.png");
+    //                case FoodType.DAIRY:
+    //                    return "DAIRY"; //new Uri("ms-appx:///Assets/dairy.png");
+    //                default:
+    //                    return "UNKNOWN";// new Uri("ms-appx:///Assets/unknown.png");
+    //            }
+    //        }
+    //        return "UNKNOWN"; //new Uri("ms-appx:///Assets/unknown.png");
+    //    }
+
+    //    public object ConvertBack(object value, Type targetType, object parameter, string language)
+    //    {
+    //        throw new NotImplementedException();
+    //    }
+    //}
+
+
+
+    public class DateTimeToStringConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, string language)
+        {
+            if (value is DateTime dateTime)
+            {
+                return dateTime.ToString("yyyy-MM-dd");
+            }
+            return string.Empty;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, string language)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+
     public class Container
     {
         static public string rfidPrefix = "4400000000000000000000002103031004";
         static public DateTime farPast = new DateTime(1900, 1, 1); // Corrected initialization
-        static public string RED = "#FF0000";
-        static public string BLUE = "#0000FF";
-        static public string YELLOW = "#FFFF00";
 
         public Container()
         {
             Rfid = rfidPrefix;
-            PurchaseDate = farPast;
+            PurchaseDate = DateTime.Now.Date;
         }
 
         public string Rfid { get; set; }
 
         // 표기됨
-        public string FoodType { get; set; }
+        public FoodType Type { get; set; }
 
-        public int Days { get; set; }
-
-        public string Color { get; set; } = RED;
-
-        // 표기됨
-        public int RemainingDays
+        public int Days
         {
             get
             {
-                return (this.DiscardDate - DateTime.Today).Days;
+                switch (this.Type)
+                {
+                    case FoodType.FISH:
+                        return 14;
+                    case FoodType.VEGETABLE:
+                        return 21;
+                    case FoodType.FRUIT:
+                        return 7;
+                    case FoodType.MEAT:
+                        return 4;
+                    case FoodType.DAIRY:
+                        return 7;
+                    default:
+                        return 10;
+                }
             }
         }
 
-        // 표기됨
-        public DateTime DiscardDate
-        {
-            get
-            {
-                return this.PurchaseDate.AddDays(Days);
-            }
-        }
+        public TokenColor Color { get; set; }
 
         // 표기됨
-        public DateTime PurchaseDate { get; set; } = farPast;
+        public DateTime PurchaseDate { get; set; }
+        public DateTime DiscardDate => PurchaseDate.AddDays(Days);
+        public int RemainingDays => (DiscardDate - DateTime.Today).Days;
 
-        public DateTime OutTime { get; set; } = farPast;
+
+        public DateTime OutTime { get; set; } =  farPast;
 
         public bool IsInUse { get; set; } = true;
 
@@ -193,20 +233,20 @@ namespace testApp
             _records = new ObservableCollection<Container>
         {
 
-            new Container{Rfid = Container.rfidPrefix + "15", Color=Container.RED, FoodType = "Fruit", Days = 7},
-            new Container{Rfid = Container.rfidPrefix + "10", Color=Container.RED, FoodType = "Dairy", Days = 7},
-            new Container{Rfid = Container.rfidPrefix + "0F", Color=Container.YELLOW, FoodType = "Fruit", Days = 7},
-            new Container{Rfid = Container.rfidPrefix + "11", Color=Container.RED, FoodType = "Meat", Days = 4},
-            new Container{Rfid = Container.rfidPrefix + "18", Color=Container.BLUE, FoodType = "Dairy", Days = 7},
+            new Container{Rfid = Container.rfidPrefix + "15", Color=TokenColor.RED, Type = FoodType.FRUIT, PurchaseDate=new DateTime(2024, 07, 10)},
+            new Container{Rfid = Container.rfidPrefix + "10", Color=TokenColor.RED, Type = FoodType.DAIRY, PurchaseDate=new DateTime(2024, 06, 10)},
+            new Container{Rfid = Container.rfidPrefix + "0F", Color=TokenColor.YELLOW, Type = FoodType.FRUIT},
+            new Container{Rfid = Container.rfidPrefix + "11", Color=TokenColor.RED, Type = FoodType.MEAT, PurchaseDate=new DateTime(2024, 07, 3)},
+            new Container{Rfid = Container.rfidPrefix + "18", Color=TokenColor.BLUE, Type = FoodType.DAIRY, PurchaseDate=new DateTime(2024, 07, 7)},
 
-            new Container{Rfid = Container.rfidPrefix + "13", Color=Container.BLUE, FoodType = "VEGETABLE", Days = 21},
-            new Container{Rfid = Container.rfidPrefix + "16", Color=Container.BLUE, FoodType = "FISH", Days = 14},
-            new Container{Rfid = Container.rfidPrefix + "17",Color=Container.YELLOW, FoodType = "MEAT", Days = 4},
-            new Container{Rfid = Container.rfidPrefix + "0E", Color=Container.RED, FoodType = "VEGETABLE", Days = 21},
-            new Container{Rfid = Container.rfidPrefix + "0D", Color=Container.YELLOW, FoodType = "VEGETABLE", Days = 21},
+            new Container{Rfid = Container.rfidPrefix + "13", Color=TokenColor.BLUE, Type = FoodType.VEGETABLE},
+            new Container{Rfid = Container.rfidPrefix + "16", Color=TokenColor.BLUE, Type = FoodType.FISH},
+            new Container{Rfid = Container.rfidPrefix + "17",Color=TokenColor.YELLOW, Type = FoodType.MEAT},
+            new Container{Rfid = Container.rfidPrefix + "0E", Color=TokenColor.RED, Type = FoodType.VEGETABLE, PurchaseDate=new DateTime(2024, 06, 30)},
+            new Container{Rfid = Container.rfidPrefix + "0D", Color=TokenColor.YELLOW, Type = FoodType.VEGETABLE},
 
-            new Container{Rfid = Container.rfidPrefix + "12", Color=Container.BLUE, FoodType = "Fruit", Days = 7},
-            new Container{Rfid = Container.rfidPrefix + "1C",Color=Container.BLUE, FoodType = "MEAT", Days = 4},
+            new Container{Rfid = Container.rfidPrefix + "12", Color=TokenColor.BLUE, Type = FoodType.FRUIT, PurchaseDate=new DateTime(2024, 07, 3)},
+            new Container{Rfid = Container.rfidPrefix + "1C",Color=TokenColor.BLUE, Type = FoodType.MEAT}
         };
 
             _reader = null;
@@ -233,6 +273,7 @@ namespace testApp
             _filterRefreshTimer.Start();
 
             Debug.WriteLine("ReaderViewModel initialized");
+
 
             // Initialize the filtered view
             FilteredContainers = new ObservableCollection<Container>();
@@ -370,8 +411,12 @@ namespace testApp
                 {
                     _reader = new ATD100Reader(new ATransportVcp(DeviceType.ATD100, "ATID Reader", _portName));
 
+
                     _reader.addListener(this);
                     _reader.connect();
+
+                    NotifyMethod mute = new NotifyMethod(false, false, true);
+                    _reader.setAlertNotify(mute);
                 });
             }
             else
