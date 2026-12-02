@@ -6,7 +6,7 @@
 
 [![Prototype with a refrigerator mockup, RFID token storage box, and food tracking GUI](media/previews/prototype-overview.jpg)](media/photos/prototype/prototype-system-overview-01.jpeg)
 
-[Demo](#demo) · [Final Presentation](DesignAndPresentation/when-to-eat-final-presentation.pptx) · [Photo and Video Catalog](media/README.md)
+[Demo](#demo) · [Application Setup](app/README.md) · [Final Presentation](DesignAndPresentation/when-to-eat-final-presentation.pptx) · [Photo and Video Catalog](media/README.md)
 
 ## Overview
 
@@ -42,7 +42,7 @@ The GIF below previews the approximately 12-second portrait demo. Click it to op
 
 ![GUI showing food categories, token colors, purchase dates, discard dates, and remaining days](media/previews/food-tracking-dashboard.png)
 
-*Demo screenshot from the final presentation. Food icon rendering is commented out in the source currently included in this repository.*
+*Demo screenshot from the final presentation. The presentation source snapshot in `Code/` has food icon rendering commented out; the archived project in `app/` uses text food categories.*
 
 - Displays the active container count and food list, sorted by remaining days.
 - Shows the food category, token color, start date, scheduled discard date, and remaining days.
@@ -66,11 +66,23 @@ We won the Grand Prize at the 2024 KAIST Makerathon. The [original award board p
 
 ```text
 .
-├── Code/                         # Windows UWP C# / XAML source
+├── app/                          # Complete archived Windows UWP project
+│   ├── when-to-eat.sln
+│   ├── RFID_Refri.csproj
+│   ├── Package.appxmanifest
+│   ├── Assets/
+│   └── lib/                      # Bundled ATID UWP libraries
+├── Code/                         # Presentation source snapshot
 ├── DesignAndPresentation/        # Final presentation and fabrication drawings
 │   ├── when-to-eat-final-presentation.pptx
+│   ├── rfid-system-concept-figures.pptx
 │   ├── TokenDesign.pdf
 │   └── Model Refrigerator Lasar Cutting View.pdf
+├── docs/
+│   ├── archive-import.md         # Import provenance and version differences
+│   └── rfid-refrigerator-planning-notes.docx
+├── tools/
+│   └── atid-reader-demo/          # Original Windows reader diagnostic demo
 ├── media/
 │   ├── README.md                 # Source names, current paths, and descriptions
 │   ├── photos/                   # 26 original photos
@@ -92,23 +104,30 @@ We won the Grand Prize at the 2024 KAIST Makerathon. The [original award board p
 | Resource | Contents |
 | --- | --- |
 | [Final presentation](DesignAndPresentation/when-to-eat-final-presentation.pptx) | Problem, user workflow, implementation, and future plans |
+| [Application setup](app/README.md) | Complete UWP project, dependencies, and Windows setup |
 | [Token design](DesignAndPresentation/TokenDesign.pdf) | Token fabrication design |
 | [Refrigerator mockup drawing](DesignAndPresentation/Model%20Refrigerator%20Lasar%20Cutting%20View.pdf) | Laser cutting drawing for the mockup |
+| [RFID system concept figures](DesignAndPresentation/rfid-system-concept-figures.pptx) | Early layouts of the RFID reader and tagged containers |
+| [Planning notes](docs/rfid-refrigerator-planning-notes.docx) | Early problem analysis, usage assumptions, and hardware research |
+| [Archive import record](docs/archive-import.md) | Imported files, excluded build output, and source version differences |
 | [Photo and video catalog](media/README.md) | Media grouped by scene, with source names and descriptions |
 
 ## Software and Setup
 
-The GUI uses **Windows UWP, C#, and XAML**, communicating with an **ATID ATD100 UHF RFID reader** through a virtual COM port. The interface is defined in [MainPage.xaml](Code/MainPage.xaml), and token state and food list management are implemented in [ReaderViewModel.cs](Code/ReaderViewModel.cs).
+The GUI uses **Windows UWP, C#, and XAML**, communicating with an **ATID ATD100 UHF RFID reader** through a virtual COM port. The recovered project in [app/](app/README.md) includes the solution, project file, manifest, application resources, and eight referenced ATID UWP assemblies. Its interface is defined in [MainPage.xaml](app/MainPage.xaml), with token state and food list management in [ReaderViewModel.cs](app/ReaderViewModel.cs).
 
-This repository does not include the `.sln`, `.csproj`, app manifest, or ATID SDK, so it cannot be built on its own. The previous setup instructions point to a base project in this [Google Drive folder](https://drive.google.com/drive/folders/18IRY2AfHl9cmScwam55FEvZh57e8WAxe).
+The original [Code/](Code/) files remain available as the presentation snapshot. They differ from the recovered application; use each version's XAML and view model together. The [import record](docs/archive-import.md) describes the differences and the imported design documents. Original Office documents and application strings retain their source language; repository documentation is in English.
 
-1. Prepare a Windows environment with Visual Studio support for UWP development, the original UWP project, and a compatible ATID SDK.
-2. Replace the corresponding files in the base project with the files in `Code/`.
-3. Connect the reader and identify its COM port. The default in the source is `COM6`; update the configuration and sample RFID identifiers to match your hardware and tokens.
-4. Launch the app, select the reader, and use **Connect → Inventory6c** to connect and start scanning.
+1. On Windows, install Visual Studio with UWP development support and Windows SDK `10.0.22621.0`.
+2. Open [app/when-to-eat.sln](app/when-to-eat.sln), restore the referenced NuGet package, and select **Debug / x86**.
+3. For signed deployment, create a local test certificate and enable package signing as described in the [application setup guide](app/README.md#windows-setup). The archived signing key is excluded from Git.
+4. Connect the reader and identify its COM port. The default is `COM6`; update the port and sample RFID identifiers in the view model to match your hardware.
+5. Launch the app and use **Connect → Inventory6c** to connect and start scanning. The imported connection code targets ATD100.
+
+The [ATID Reader Demo](tools/atid-reader-demo/README.md) is also included for Windows reader diagnostics. Building and running the UWP application requires Windows; runtime behavior was not verified during the archive import on macOS.
 
 ### Current Implementation Scope
 
-The source uses 12 sample tokens and fixed storage durations for demonstration. The list is managed in memory; database persistence is not included. The barcode decoding callback is unimplemented.
+Both source snapshots use 12 sample tokens and fixed storage durations for demonstration. The list is managed in memory; database persistence is not included. The barcode decoding callback is unimplemented. The [application notes](app/README.md#snapshot-notes) also describe the archived date-column labels and device selector behavior.
 
 **Refrigerator alerts, a mobile app or widget, and additional token types** are future plans described in the presentation.
