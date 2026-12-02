@@ -1,1 +1,17 @@
 .DS_Store
+
+# Original import archives are retained locally.
+local-archives/
+
+# Visual Studio state and generated UWP build output.
+.vs/
+[Bb]in/
+[Oo]bj/
+AppPackages/
+BundleArtifacts/
+*.user
+*.suo
+
+# Create signing certificates locally when deploying the app.
+*.pfx
+*.p12
